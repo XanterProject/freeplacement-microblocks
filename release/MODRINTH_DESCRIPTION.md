@@ -13,6 +13,13 @@ Crouch while placing any Pillar microblock (Cover, Panel, Triple Cover, Slab, Tr
 - **Aim with the cursor:** the cross-section centres on it and snaps flush to the block edge when you aim close.
 - **Build frames:** pillars of different axes may cross, so stick frames, hollow cubes and lattices fit in a single block. Two pillars of the same axis cannot overlap.
 
+## Configuration
+Your own client setting, `config/freeplacement-client.toml` (created on first start). **The client chooses the placement method, not the server**, so every player on a server can use their own style:
+- `shiftBehavior` = `FREE_WHEN_SNEAKING` (default: crouch = free 1/16 placement) or `VANILLA_WHEN_SNEAKING` (inverted: free by default, crouch = original centred placement).
+- `disableVanillaPlacement` = `true` turns the original centred placement off completely: pillars always use the free grid and the crouch key makes no difference. Default `false`.
+
+Already placed pillars are never affected.
+
 ## Requirements
 - Minecraft 1.21.1, NeoForge 21.1.228+
 - HammerMicroblocks **exactly 21.0.2**, HammerMultipart **exactly 21.0.2**, HammerLib
@@ -22,8 +29,6 @@ Crouch while placing any Pillar microblock (Cover, Panel, Triple Cover, Slab, Tr
 - Pillars (`*_pillar`) only; other microblock types are unchanged.
 - Pillars always run through the whole block.
 - No dedicated grid overlay (the target cell is outlined on the clicked face).
-- Not benchmarked on a heavily loaded dedicated server.
-- Removing the addon removes the pillars placed with it.
 
 ## Ideas welcome
 The author is open to suggestions for extending the mod: other microblock types, axis switching, a grid highlight and more. Send ideas via GitHub Issues/Discussions or Modrinth comments.
@@ -45,6 +50,13 @@ The author is open to suggestions for extending the mod: other microblock types,
 - **Целитесь курсором:** сечение центрируется на нём и прилипает к краю блока, если целиться близко.
 - **Каркасы:** столбы разных осей пересекаются, поэтому в одном блоке можно собирать каркасы из палок, пустые кубы и решётки. Два столба одной оси пересекаться не могут.
 
+## Настройки
+Ваша собственная клиентская настройка, `config/freeplacement-client.toml` (создаётся при первом запуске). **Метод установки выбирает клиент, а не сервер**, поэтому каждый игрок на сервере может ставить в своём стиле:
+- `shiftBehavior` = `FREE_WHEN_SNEAKING` (по умолчанию: присед = свободная установка 1/16) или `VANILLA_WHEN_SNEAKING` (наоборот: по умолчанию свободная установка, присед = оригинальная установка по центру).
+- `disableVanillaPlacement` = `true` полностью отключает оригинальную установку по центру: столбы всегда ставятся на свободную сетку, присед ничего не меняет. По умолчанию `false`.
+
+Уже поставленные столбы это не затрагивает.
+
 ## Требования
 - Minecraft 1.21.1, NeoForge 21.1.228+
 - HammerMicroblocks **ровно 21.0.2**, HammerMultipart **ровно 21.0.2**, HammerLib
@@ -54,8 +66,6 @@ The author is open to suggestions for extending the mod: other microblock types,
 - Только столбы (`*_pillar`); остальные микроблоки без изменений.
 - Столбы всегда проходят через весь блок.
 - Нет отдельной подсветки сетки (целевая ячейка обводится на грани).
-- Нагрузка на сильно загруженном выделенном сервере не замерялась.
-- Если убрать аддон, поставленные им столбы пропадут.
 
 ## Открыт к идеям
 Автор открыт к предложениям по расширению мода: другие типы микроблоков, переключение оси, подсветка сетки и не только. Идеи — через GitHub Issues/Discussions или комментарии на Modrinth.

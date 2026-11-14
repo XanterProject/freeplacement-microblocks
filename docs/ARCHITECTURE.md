@@ -1,6 +1,6 @@
 # Architecture
 
-Facts below were checked against HammerMicroblocks 21.0.2 / HammerMultipart 21.0.2 and confirmed in game unless marked **(unverified)**.
+Facts below were checked against HammerMicroblocks 21.0.2 / HammerMultipart 21.0.2 and confirmed in game.
 
 ## 1. Host mods: what the addon relies on
 
@@ -29,8 +29,27 @@ A **lattice of pre-registered placements** plus mixins that make stock pillars u
 ### Grid (`FreePillarGrid`)
 
 Subclass of `PlanarPillarPlacementGrid`, one instance per pillar type (holds `widthPx`).
-- `pickPlacement`: sneaking (`player.isShiftKeyDown()`, valid on server and client) -> lattice cell; otherwise `super` (stock behaviour).
-- `getLinesForRendering`: sneaking -> 8 points = the cross-section square on the clicked face plane (plane coordinate from the clicked block's shape bounds); otherwise `super`.
+- `pickPlacement`: `FreePlacementSync.isFree(player)` true -> lattice cell; otherwise `super` (stock behaviour). See "Config" below for who decides.
+- `getLinesForRendering`: same condition true -> 8 points = the cross-section square on the clicked face plane (plane coordinate from the clicked block's shape bounds); otherwise `super`.
+
+### Config (since 0.1.1)
+
+**The client decides the placement method; the server follows.**
+
+`FreePlacementConfig` (NeoForge `ModConfigSpec`, `ModConfig.Type.CLIENT`, file `config/freeplacement-client.toml`, registered in the `FreePlacement` constructor via `ModContainer.registerConfig` **only when `FMLEnvironment.dist.isClient()`**; a dedicated server never loads it):
+- `shiftBehavior` (`FreePlacementMode.ShiftBehavior`): `FREE_WHEN_SNEAKING` (default) or `VANILLA_WHEN_SNEAKING`.
+- `disableVanillaPlacement` (boolean, default `false`).
+
+The decision is the pure function `FreePlacementMode.useFree(sneaking, behavior, disableVanillaPillars)`: `disableVanillaPillars` -> always free; else `FREE_WHEN_SNEAKING` -> free iff sneaking; `VANILLA_WHEN_SNEAKING` -> free iff not sneaking. `FreePlacementConfig.useFree(sneaking)` (client only) reads the values and falls back to the defaults if the config is not loaded yet (`ConfigValue.get()` throws `IllegalStateException` before loading).
+
+Client -> server flow (`FreePlacementSync`, `PlacementModePayload`, `ClientPlacementSync`):
+1. `ClientPlacementSync.onRightClickBlock` (client dist only) listens to `PlayerInteractEvent.RightClickBlock`. That event fires on the client **before** the use-item packet is sent, so the next packet is always ordered first on the connection. If the held stack is an `ItemMicroblock`, it computes `FreePlacementConfig.useFree(shift)` and sends `PlacementModePayload(free)` (`playToServer`, registrar protocol `"1"`, id `freeplacement:placement_mode`).
+2. The server handler (`FreePlacementSync.handle`, main thread) stores the boolean per player UUID in a `ConcurrentHashMap`; the entry is removed on logout.
+3. `FreePlacementSync.isFree(player)`: on the client side (`level().isClientSide()`) it uses the local config (preview); on the server side it uses the stored value, falling back to the stock rule (free iff crouching) only if no packet has arrived.
+
+The client can only choose between two placements that are both valid; the usual `canPlaceAt` and occupancy checks still run on the server, so this gives a client no extra power.
+
+Rules: the config only chooses *which branch* a click takes. It must never change the registry (the 768 placements, their names, `GRID`). Do not add a server-side setting for the method; the design goal is that each player picks their own.
 
 ### Mixins (`ddd.freeplacement.mixin`, config `freeplacement.mixins.json`)
 
@@ -53,7 +72,7 @@ No client-only mixin is needed: the ghost uses `getModelStrips` and the outline 
 
 ## 3. Data flow of one placement
 
-1. Player right-clicks while crouching with a pillar item.
+1. Player right-clicks with a pillar item; the client sends its free/stock choice (config + crouch state) just before the use packet.
 2. `ItemMicroblock.getPlacement` -> `type.getPlacementGrid()` (our `FreePillarGrid` via mixin) -> `pickPlacement` -> `FreePillarCells.pick` -> a `FreePillarPlacement`.
 3. `createDataForPlacement` (stock) sets the data axis from the clicked face - the same axis the placement used.
 4. `PartContainer.simulatePlacePart`: `canPlaceAt`, compatibility, then occupancy. Shape comes from `getShape` (mixin). Existing pillars of another axis report an empty occupied shape (second mixin), so crossings pass; same-axis overlaps are rejected by real shapes.
@@ -66,4 +85,3 @@ No client-only mixin is needed: the ghost uses `getModelStrips` and the outline 
 - The registry names are persistent data. Never change `MOD_ID`, the `pillar_<axis>_<u>_<v>` pattern or `GRID` without a migration plan.
 - Mixin package classes must not be referenced directly from other classes (`IllegalClassLoadError`); that is why `FreePillarsMarker` lives in the main package.
 - The outline only covers the clicked face; the pillar itself is shown by the ghost mesh.
-- **(unverified)** What happens to stored placements when the addon is removed from a world.

@@ -38,7 +38,7 @@ public class FreePillarGrid extends PlanarPillarPlacementGrid
 	@Override
 	public PartPlacement pickPlacement(Player player, BlockHitResult hit, boolean sameBlock)
 	{
-		if(player.isShiftKeyDown())
+		if(FreePlacementSync.isFree(player))
 			return pick(hit);
 		return super.pickPlacement(player, hit, sameBlock);
 	}
@@ -47,7 +47,7 @@ public class FreePillarGrid extends PlanarPillarPlacementGrid
 	@Override
 	public List<Vector3f> getLinesForRendering(Player player, VoxelShape shape, BlockHitResult hit)
 	{
-		if(!player.isShiftKeyDown() || shape.isEmpty())
+		if(!FreePlacementSync.isFree(player) || shape.isEmpty())
 			return super.getLinesForRendering(player, shape, hit);
 
 		FreePillarPlacement p = pick(hit);

@@ -9,7 +9,12 @@ src/main/java/ddd/freeplacement/
     FreePillarPlacement.java  lattice cell (axis, u, v), eager instances
     FreePillarCells.java      cursor -> cell math (pure)
     FreePillarShapes.java     cached AABB / VoxelShape / strips per (placement, width)
-    FreePillarGrid.java       per-type grid: crouch -> lattice, outline lines
+    FreePillarGrid.java       per-type grid: free-vs-stock decision -> lattice, outline lines
+    FreePlacementConfig.java  CLIENT ModConfigSpec (config/freeplacement-client.toml), the two options
+    FreePlacementMode.java    pure decision function (no Minecraft deps) + ShiftBehavior enum
+    FreePlacementSync.java    who decides: client config on the client, last client packet on the server
+    PlacementModePayload.java client -> server packet (free / stock for the next click)
+    ClientPlacementSync.java  client-only: sends the packet on RightClickBlock, before the use packet
     FreePillarsMarker.java    marker interface added by the mixins
     mixin/                    PillarMicroblockTypeMixin, MicroblockTypeMixin
 src/main/resources/freeplacement.mixins.json
