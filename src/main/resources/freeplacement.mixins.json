@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "ddd.freeplacement.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MicroblockTypeMixin",
+    "PillarMicroblockTypeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,10 @@
+# Third-party reference jars (HammerMicroblocks is All Rights Reserved) - never commit
+libs/
+
+# Build / tooling output
+build/
+.gradle/
+run/
+.idea/
+*.iml
+*.log

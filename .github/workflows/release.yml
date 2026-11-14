@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check tag matches mod_version
+        run: |
+          v=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} != mod_version $v"; exit 1; }
+          echo "MOD_VERSION=$v" >> "$GITHUB_ENV"
+      - name: Build
+        run: ./gradlew build
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/freeplacement-${{ env.MOD_VERSION }}.jar
+          body_path: release/CHANGELOG-${{ env.MOD_VERSION }}.md
+          prerelease: ${{ contains(env.MOD_VERSION, '-') }}
+      - name: Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: build/libs/freeplacement-${{ env.MOD_VERSION }}.jar
+          name: FreePlacement Microblocks ${{ env.MOD_VERSION }}
+          version: ${{ env.MOD_VERSION }}
+          version-type: alpha
+          changelog-file: release/CHANGELOG-${{ env.MOD_VERSION }}.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+          dependencies: |
+            hammer-microblocks(required){modrinth:61kgjt4z}
+            hammer-multipart(required){modrinth:9g6WlH2N}
+            hammer-lib(required){modrinth:PlkSuVtM}
