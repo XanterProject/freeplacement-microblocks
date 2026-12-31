@@ -47,3 +47,12 @@ jobs:
             hammer-microblocks(required){modrinth:61kgjt4z}
             hammer-multipart(required){modrinth:9g6WlH2N}
             hammer-lib(required){modrinth:PlkSuVtM}
+
+  virustotal:
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/virustotal.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
