@@ -28,6 +28,6 @@ jobs:
         env:
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
-          VT_VirusTotal scan: VirusTotal scan
+          VT_TITLE: VirusTotal scan
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

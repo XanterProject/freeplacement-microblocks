@@ -88,5 +88,12 @@ class Main(unittest.TestCase):
         run.assert_not_called()
 
 
+class Workflow(unittest.TestCase):
+    def test_workflow_passes_title(self):
+        workflow = Path(__file__).parents[1] / "workflows" / "virustotal.yml"
+        self.assertRegex(workflow.read_text(encoding="utf-8"),
+                         r"(?m)^ +VT_TITLE: (Проверка VirusTotal|VirusTotal scan)$")
+
+
 if __name__ == "__main__":
     unittest.main()
